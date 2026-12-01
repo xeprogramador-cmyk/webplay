@@ -4066,8 +4066,23 @@ function abrirDetalhes(d){
   registrarAcesso(d);
   renderizarTodosOsMaisAcessados(true); // NOVO: força reler do Firebase, para este acesso já entrar na contagem
   const capaDet = d.posterHd || d.poster;
-  detalhesCapaFundo.style.backgroundImage = capaDet ? `url('${capaDet}')` : "none";
-  { const p = document.getElementById("detalhesPoster"); p.src = capaDet || ""; p.style.opacity = capaDet ? 1 : 0;
+  // Capa do título CERTO desde o primeiro instante: o <img> mantém a imagem antiga até a nova carregar,
+  // por isso limpa-se já a do título anterior e só se mostra a nova quando estiver pronta.
+  detalhesCapaFundo.style.backgroundImage = "none";
+  if(capaDet){
+    const imFundo = new Image();
+    imFundo.onload = () => { if(detalhesAtualD === d) detalhesCapaFundo.style.backgroundImage = `url('${capaDet}')`; };
+    imFundo.src = capaDet;
+  }
+  { const p = document.getElementById("detalhesPoster");
+    p.onload = null; p.removeAttribute("src"); p.style.opacity = 0;
+    const rapida = d.poster || capaDet;   // a miniatura do cartão já está em cache: aparece logo
+    if(rapida){ p.onload = () => { if(detalhesAtualD === d) p.style.opacity = 1; }; p.src = rapida; }
+    if(capaDet && capaDet !== rapida){
+      const hd = new Image();
+      hd.onload = () => { if(detalhesAtualD === d){ p.src = capaDet; p.style.opacity = 1; } };
+      hd.src = capaDet;
+    }
     const ida = document.getElementById("detalhesIdade"), v = d.idade ? (String(d.idade).toUpperCase() === "L" ? "L" : String(d.idade).replace(/^\+/, "")) : "";
     ida.textContent = v; ida.style.display = v ? "" : "none";
     atualizarBotaoLista(d); }
@@ -4356,16 +4371,32 @@ function fecharDetalhes(){
 /* ============ LINK DIRETO ============
    Cada título tem um link próprio: seusite.com/?cat=filme&id=634649
    Quem abrir esse link cai direto na capa do título. */
+/* HISTÓRICO DO TÍTULO: cada passo (capa, leitor, voltar à capa…) cria uma entrada no histórico. Para o "voltar"
+   não repetir episódios já vistos, contamos as entradas deste título (wpd, guardado no state) e, ao fechar o
+   título, desfazemos TODAS de uma vez e voltamos à página onde a pessoa estava (aba, lista, início). */
+var wpPush = 0;
+function wpEmpurrar(estado, url){
+  wpPush++;
+  var e = Object.assign({}, estado || {}, {wpd: wpPush});
+  history.pushState(e, "", url);
+}
 function atualizarUrlDetalhes(d){
   try{
     if(!d || !d.cat || !d.tmdbId) return;
     const nova = "?cat=" + encodeURIComponent(d.cat) + "&id=" + encodeURIComponent(d.tmdbId);
-    if(location.search !== nova) history.pushState({cat: d.cat, id: d.tmdbId}, "", nova);
+    if(location.search !== nova) wpEmpurrar({cat: d.cat, id: d.tmdbId}, nova);
   }catch(e){}
 }
 function limparUrlDetalhes(){
   try{
-    if(location.search.includes("id=")) history.pushState({}, "", location.pathname);
+    if(!location.search.includes("id=")) return;
+    if(wpPush > 0){
+      var n = wpPush; wpPush = 0;
+      window.__wpLimpando = true;   // o popstate que vem a seguir só acerta a URL (o ecrã já foi fechado por quem chamou)
+      history.go(-n);
+    } else {
+      history.replaceState({}, "", location.pathname);   // veio de um link direto: não há entradas nossas para desfazer
+    }
   }catch(e){}
 }
 async function abrirDetalhesPelaUrl(){
@@ -4407,7 +4438,7 @@ function fecharTudoPelaUrl(){
 function atualizarUrlFilmePlayer(d){
   try{
     const nova = "?cat=" + encodeURIComponent(d.cat) + "&id=" + encodeURIComponent(d.tmdbId) + "&play=1";
-    if(location.search !== nova) history.pushState({}, "", nova);
+    if(location.search !== nova) wpEmpurrar({}, nova);
   }catch(e){}
 }
 // Episódio atual na URL: ?cat=serie&id=123&t=1&ep=3
@@ -4418,11 +4449,21 @@ function atualizarUrlEpisodio(){
                + "&t=" + seasonSelect.value + "&ep=" + episodeSelect.value;
     if(location.search === nova) return;
     // 1ª vez que entra no leitor = nova entrada no histórico; trocar de episódio = só atualiza
-    if(new URLSearchParams(location.search).get("ep")) history.replaceState({}, "", nova);
-    else history.pushState({}, "", nova);
+    if(new URLSearchParams(location.search).get("ep")) history.replaceState({wpd: wpPush}, "", nova);
+    else wpEmpurrar({}, nova);
   }catch(e){}
 }
-window.addEventListener("popstate", () => { abrirDetalhesPelaUrl(); });
+window.addEventListener("popstate", (e) => {
+  if(window.__wpLimpando){
+    // acabámos de desfazer as entradas do título: só garante que a URL fica limpa (sem reabrir nada)
+    window.__wpLimpando = false;
+    wpPush = 0;
+    try{ if(location.search.includes("id=")) history.replaceState({}, "", location.pathname); }catch(x){}
+    return;
+  }
+  wpPush = (e && e.state && e.state.wpd) || 0;   // "voltar" do telemóvel: reajusta o contador
+  abrirDetalhesPelaUrl();
+});
 
 
 /* ============ LISTA DE EPISÓDIOS (entre o ecrã de detalhes e o modal de
@@ -4498,9 +4539,28 @@ function criarLinhaEpisodio(d, temporada, ep){
 }
 document.getElementById("fecharTelaEpisodios").addEventListener("click", () => {
   servidorPendente = null;
+  const estavaPorCimaDoPlayer = overlay.classList.contains("open");
   telaEpisodios.style.zIndex = "";
   telaEpisodios.classList.remove("aberta");
+  // X na lista de episódios (fora do leitor) = sair do título: volta à aba/página onde a pessoa estava,
+  // sem deixar na URL/histórico os episódios que já viu
+  if(!estavaPorCimaDoPlayer) limparUrlDetalhes();
 });
+
+/* "Voltar" do telemóvel (chamado pelo app): fecha o que estiver aberto, de cima para baixo, sem andar pelo histórico.
+   Devolve true se fechou alguma coisa. */
+window.wpVoltarSite = function(){
+  try{
+    if(typeof modalServidor !== "undefined" && modalServidor.classList.contains("aberto")){ document.getElementById("fecharModalServidor").click(); return true; }
+    if(overlay.classList.contains("open")){
+      if(telaEpisodios.classList.contains("aberta")){ document.getElementById("fecharTelaEpisodios").click(); return true; }
+      document.getElementById("closePlayer").click(); return true;
+    }
+    if(telaEpisodios.classList.contains("aberta")){ document.getElementById("fecharTelaEpisodios").click(); return true; }
+    if(janelaDetalhes.classList.contains("aberto")){ fecharDetalhes(); return true; }
+  }catch(e){}
+  return false;
+};
 
 /* ============ MODAL DE SERVIDOR — passo final antes do leitor abrir, para
    filme (direto do "Assistir Agora") e para série/anime/dorama (depois de
