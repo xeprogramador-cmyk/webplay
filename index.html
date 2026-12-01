@@ -265,7 +265,11 @@ try{var _l=new URLSearchParams(location.search).get("l");if(_l&&/^(pt|en|es|fr)$
   .profile-body label{font-size:.8rem;color:var(--muted);}
   .profile-body input[type="text"]{padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:.9rem;}
 
-  .profile-btn{overflow:hidden;padding:0;}
+  .profile-btn{overflow:visible;padding:0;}
+  .profile-btn img{border-radius:50%;}
+  /* engrenagem miniatura (definições) no canto inferior direito do ícone de perfil */
+  .profile-btn::before{content:"";position:absolute;right:-5px;bottom:-5px;width:16px;height:16px;border-radius:50%;background:var(--panel);border:1px solid var(--line);box-sizing:border-box;pointer-events:none;}
+  .profile-btn::after{content:"";position:absolute;right:-3px;bottom:-3px;width:12px;height:12px;background:var(--ink);-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='3'/><path d='M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'/></svg>") center/contain no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='3'/><path d='M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'/></svg>") center/contain no-repeat;pointer-events:none;}
   .profile-body input[type="email"],.profile-body input[type="password"],.profile-body input[type="url"]{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:.9rem;}
   .profile-body input[type="text"]{width:100%;}
   .profile-body input:focus{outline:2px solid var(--accent);}
@@ -1114,7 +1118,7 @@ try{var _l=new URLSearchParams(location.search).get("l");if(_l&&/^(pt|en|es|fr)$
   <button class="btn-mais mais-cabecalho oculto" id="btnMaisCabecalho" type="button" title="Mais" aria-label="Mais"><svg class="icone-mais" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
   <button class="btn-mais mais-lateral" id="btnMaisLateral" type="button" title="Mais" aria-label="Mais"><svg class="forma-aba" viewBox="0 0 30 130" preserveAspectRatio="none" aria-hidden="true"><path class="fundo" d="M30 0C30 24 12 28 12 65C12 102 30 106 30 130Z"/><path class="contorno" d="M30 0C30 24 12 28 12 65C12 102 30 106 30 130"/></svg><svg class="icone-mais" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
   <button class="btn-busca-icone" id="btnBuscaIcone" type="button" title="Pesquisar" aria-label="Pesquisar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
-  <button class="profile-btn" id="profileBtn" title="Meu perfil">👤</button>
+  <button class="profile-btn" id="profileBtn" title="Perfil e definições">👤</button>
   <h1 class="logo-webplay" id="logoWebplay" role="button" aria-label="Webplay" tabindex="0"><i class="logo-web"></i><i class="logo-play"></i><img class="logo-original" alt=""><span class="logo-texto">Web<b>play</b></span></h1>
   <div class="search">
     <input id="searchInput" type="text" placeholder="Buscar filmes, séries, animes, doramas...">
@@ -1175,15 +1179,14 @@ try{var _l=new URLSearchParams(location.search).get("l");if(_l&&/^(pt|en|es|fr)$
   <div class="profile-box">
     <div class="player-head">
       <h3 id="perfilTitulo">Iniciar conta</h3>
-      <button type="button" id="btnEngrenagemPerfil" title="Opções do site" aria-label="Opções do site" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       <button id="closeProfile">✕</button>
     </div>
     <div class="profile-body">
       <div class="perfil-topo">
         <div class="perfil-avatar-grande" id="perfilAvatarGrande"></div>
       </div>
-      <!-- opções do site: só aparecem ao tocar na engrenagem -->
-      <div class="perfil-menu" id="perfilMenuOpcoes" hidden>
+      <!-- opções do site: aparecem logo ao abrir o perfil (engrenagem miniatura fica no ícone do perfil) -->
+      <div class="perfil-menu" id="perfilMenuOpcoes">
         <button type="button" class="perfil-ico" id="btnPartilharApp" title="Partilhar a app" aria-label="Partilhar a app"><b>⤴</b><small>Partilhar</small></button>
         <button type="button" class="perfil-ico" id="btnEstiloSite" title="Como o site se mostra" aria-label="Estilo do site"><b>▦</b><small>Estilo</small></button>
         <button type="button" class="perfil-ico" id="btnCabecalhoSite" title="Mostrar ou ocultar o cabeçalho" aria-label="Cabeçalho"><b>▭</b><small>Cabeçalho</small></button>
@@ -9087,7 +9090,7 @@ html[data-borda] .btn-fechar-detalhes,html[data-borda] .btn-lista-detalhes,html[
   }
   function carregarConfig(){
     return fetch("ia_config.json?t="+Date.now(),{cache:"no-store"}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }).then(function(j){
-      var v = j && j.ativa, off = (v===0 || v===false || (typeof v==="string" && /^(0|false|nao|não|off)$/i.test(v.trim())));
+      var v = j && j.ativa, off = (true || v===0 || v===false || (typeof v==="string" && /^(0|false|nao|não|off)$/i.test(v.trim())));
       if(off) desligar(); else ligar();
       return !off;
     });
@@ -9428,8 +9431,5 @@ html[data-borda] .btn-fechar-detalhes,html[data-borda] .btn-lista-detalhes,html[
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", inserir); else inserir();
 })();
 </script>
-
-
-
 </body>
 </html>
