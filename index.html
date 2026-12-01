@@ -5397,13 +5397,16 @@ async function runSearch(q){
   guardarNoHistoricoPesquisas(q);
   abrirAbaPesquisa();
 
-  // A pesquisa procura SEMPRE em tudo (filmes, séries, animes e doramas), em qualquer aba.
-  // Os resultados da aba onde o usuário está aparecem primeiro, mas nada fica de fora.
+  // Na aba Início pesquisa TUDO (filmes, séries, animes e doramas).
+  // Numa aba de catálogo (Filmes / Séries / Animes / Doramas) pesquisa SÓ essa categoria.
   const todas = Object.keys(TMDB_KIND);
   const daAba = CATEGORIA_DA_ABA[abaAtualAtiva];
-  const categoriasAPesquisar = daAba ? [daAba].concat(todas.filter(c => c !== daAba)) : todas;
+  const categoriasAPesquisar = daAba ? [daAba] : todas;
+  const nomeBusca = daAba ? ROTULO_BUSCA[daAba] : "";
 
-  pesquisaTitulo.textContent = `Resultados para "${q}"`;
+  pesquisaTitulo.textContent = daAba
+    ? `Resultados para "${q}" — só ${nomeBusca}`
+    : `Resultados para "${q}"`;
 
   const minhaBusca = ++buscaAtualId;
   searchTrack.innerHTML = '<p class="loading">A pesquisar…</p>';
@@ -5450,7 +5453,9 @@ async function runSearch(q){
     (resultadosTmdb[kind] || []).forEach(r => {
       const k = kind + ":" + r.id;
       if(usados.has(k)) return;
-      usados.add(k); extras.push({ cat: catDoResultado(r, kind), r });
+      const catR = catDoResultado(r, kind);
+      if(daAba && catR !== daAba) return;     // aba de catálogo: nada de outras categorias
+      usados.add(k); extras.push({ cat: catR, r });
     });
   });
 
@@ -5477,7 +5482,9 @@ async function runSearch(q){
   mostrar(detExtra);
 
   if(!jaMostrados.size){
-    searchTrack.innerHTML = '<p class="empty">Nada encontrado.</p>';
+    searchTrack.innerHTML = daAba
+      ? `<p class="empty">Nada encontrado em ${nomeBusca}.</p>`
+      : '<p class="empty">Nada encontrado.</p>';
   }
 }
 
@@ -6245,6 +6252,12 @@ document.querySelectorAll(".tabs-mais-acessados").forEach(tabsEl => {
 
 /* ============ NAVEGAÇÃO ENTRE ABAS (rodapé fixo) ============ */
 // nome da aba (usado nos data-attributes/URL) -> id da categoria na API
+const ROTULO_BUSCA = { filme:"filmes", serie:"séries", anime:"animes", dorama:"doramas" };
+const PLACEHOLDER_BUSCA_TUDO = searchInput.placeholder;
+function atualizarPlaceholderBusca(){
+  const c = CATEGORIA_DA_ABA[abaAtualAtiva];
+  searchInput.placeholder = c ? `A pesquisar só ${ROTULO_BUSCA[c]}…` : PLACEHOLDER_BUSCA_TUDO;
+}
 const CATEGORIA_DA_ABA = { filmes:"filme", series:"serie", animes:"anime", doramas:"dorama" };
 
 // NOVO: guarda em qual aba o usuário está (fora da aba de pesquisa, que é
@@ -6259,8 +6272,10 @@ function trocarPagina(nomeAba){
   document.querySelectorAll(".bottom-nav button").forEach(btn => btn.classList.toggle("ativa", btn.dataset.pagina === nomeAba));
   atualizarVisibilidadeFeed();
   searchInput.value = "";
+  atualizarPlaceholderBusca();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
+atualizarPlaceholderBusca();
 
 document.getElementById("bottomNav").addEventListener("click", e => {
   const btn = e.target.closest("button[data-pagina]");

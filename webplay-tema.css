@@ -10,3 +10,9 @@
 }
 :root[data-tema="claro"]{--bg:#f4f1ea;--panel:#ffffff;--ink:#1c1f26;--muted:#6b707c;--accent:#c78410;--accent-dim:#f0d9a8;--line:#e2ded3;--on-accent:#ffffff;}
 :root[data-tema="oceano"]{--bg:#06131f;--panel:#0d2233;--ink:#e6f3fb;--muted:#7f9bb0;--accent:#35c4e0;--accent-dim:#145a6b;--line:#16344a;--on-accent:#06131f;}
+
+/* "Desenho" do site (Estilo → Netflix / Prime): mesmas cores nas outras páginas */
+:root[data-layout="netflix"]{--accent:#e50914;--accent-dim:#8c0710;}
+:root[data-layout="netflix"]:not([data-tema="claro"]):not([data-tema="aqua"]):not([data-tema="oceano"]){--bg:#141414;--panel:#1f1f1f;--line:#2e2e2e;}
+:root[data-layout="prime"]{--accent:#00a8e1;--accent-dim:#0b6f94;}
+:root[data-layout="prime"]:not([data-tema="claro"]):not([data-tema="aqua"]):not([data-tema="oceano"]){--bg:#0f171e;--panel:#1a242f;--line:#2b3846;}
