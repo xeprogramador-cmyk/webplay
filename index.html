@@ -1107,8 +1107,45 @@ try{var _l=new URLSearchParams(location.search).get("l");if(_l&&/^(pt|en|es|fr)$
 </style>
 <script>try{var _m=localStorage.getItem('webplay_tema_manual')!=='0';document.documentElement.setAttribute('data-tema',_m?(localStorage.getItem('cinesongo_tema')||'escuro'):'escuro');}catch(e){}</script>
 <link rel="stylesheet" href="webplay-tema.css">
+<script>/* aparência (layout/texto/tamanho) aplicada JÁ à entrada, para não aparecer o amarelo padrão antes do layout escolhido */
+try{var _ap=JSON.parse(localStorage.getItem('webplay_aparencia')||'{}'),_ah=document.documentElement,_aT={pequeno:'88%',normal:'100%',grande:'116%'};
+['layout','texto'].forEach(function(c){if(_ap[c]&&_ap[c]!=='auto')_ah.setAttribute('data-'+c,_ap[c]);});
+if(_ap.tam&&_aT[_ap.tam])_ah.style.fontSize=_aT[_ap.tam];}catch(e){}</script>
+<script>/* tema automático (datas especiais) aplicado JÁ à entrada, a partir da última cópia do temas.json guardada neste aparelho; assim não aparece o tema padrão antes do especial */
+try{if(localStorage.getItem('webplay_tema_automatico')!=='0'){
+var _tc=JSON.parse(localStorage.getItem('webplay_temas_cache')||'[]'),_ag=new Date(),_dd=_ag.getDate(),_mm=_ag.getMonth()+1,_aa=_ag.getFullYear(),
+_hm=String(_ag.getHours()).padStart(2,'0')+':'+String(_ag.getMinutes()).padStart(2,'0');
+var _tt=(_tc||[]).find(function(t){
+if(!t||t.categoria==='lixo')return false;if(!t.data||!t.data.mes)return false;
+if(t.data.ano&&t.data.ano!==_aa)return false;if(t.data.mes!==_mm)return false;if(t.data.dia&&t.data.dia!==_dd)return false;
+if(t.data.horaInicio&&t.data.horaFim&&(_hm<t.data.horaInicio||_hm>t.data.horaFim))return false;return true;});
+if(_tt&&_tt.css){var _ts=document.createElement('style');_ts.id='tema-automatico-css';_ts.textContent=_tt.css;document.head.appendChild(_ts);}
+}}catch(e){}</script>
+<style>
+  /* cores do layout escolhido, aqui no topo (cópia das regras de "Aparência" mais abaixo) para valerem desde o primeiro desenho */
+  :root[data-layout="netflix"]{--accent:#e50914;--accent-dim:#8c0710;}
+  :root[data-layout="netflix"]:not([data-tema="claro"]):not([data-tema="aqua"]):not([data-tema="oceano"]){--bg:#141414;--panel:#1f1f1f;--line:#2e2e2e;}
+  :root[data-layout="prime"]{--accent:#00a8e1;--accent-dim:#0b6f94;}
+  :root[data-layout="prime"]:not([data-tema="claro"]):not([data-tema="aqua"]):not([data-tema="oceano"]){--bg:#0f171e;--panel:#1a242f;--line:#2b3846;}
+  /* enquanto "A ligar ao servidor" está no ecrã, NADA do site aparece por trás nem por cima (sem pré-visualização rápida); quando ele começa a sumir, o site já está pronto */
+  html{background:var(--bg,#0d0f14);}
+  body:has(#ligarServidor:not(.some)) > *:not(#ligarServidor):not(script):not(style){visibility:hidden !important;}
+</style>
 </head>
 <body>
+<style>
+  #ligarServidor{position:fixed;inset:0;z-index:3000;background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--accent,#e0a33c) 18%,var(--bg,#0d0f14)) 0%,var(--bg,#0d0f14) 64%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;transition:opacity .35s;}
+  #ligarServidor.some{opacity:0;pointer-events:none;}
+  #ligarServidor .roda{position:relative;width:78px;height:78px;border-radius:50%;box-shadow:inset 0 0 0 6px color-mix(in srgb,var(--line,#2a2f3a) 75%,transparent);}
+  #ligarServidor .roda::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 30%,var(--accent,#e0a33c) 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));animation:girarServ 1s linear infinite;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--accent,#e0a33c) 75%,transparent));}
+  #ligarServidor .roda::after{content:"";position:absolute;inset:27px;border-radius:50%;background:var(--accent,#e0a33c);box-shadow:0 0 18px color-mix(in srgb,var(--accent,#e0a33c) 80%,transparent);animation:pulsoServ 1.4s ease-in-out infinite;}
+  #ligarServidor span{color:var(--ink,#eee);font-size:1.02rem;font-weight:600;letter-spacing:.06em;min-width:12.5em;text-align:left;}
+  #ligarServidor span::after{content:"";animation:pontosServ 1.4s steps(1,end) infinite;}
+  @keyframes girarServ{to{transform:rotate(360deg);}}
+  @keyframes pulsoServ{0%,100%{transform:scale(.55);opacity:.55;}50%{transform:scale(1);opacity:1;}}
+  @keyframes pontosServ{0%{content:"";}25%{content:".";}50%{content:"..";}75%{content:"...";}}
+</style>
+<div id="ligarServidor"><div class="roda"></div><span>A ligar ao servidor</span></div>
 
 <header>
   <div class="pilula-topo" id="pilulaTopo">
@@ -7239,7 +7276,7 @@ montarContinuarAssistindo(); // NOVO: mostra logo o que já estava no histórico
   async function carregar() {
     try {
       var r = await fetch('temas.json', { cache: 'no-store' });
-      if (r.ok) { var j = await r.json(); if (Array.isArray(j)) temas = j; }
+      if (r.ok) { var j = await r.json(); if (Array.isArray(j)) { temas = j; try { localStorage.setItem('webplay_temas_cache', JSON.stringify(j)); } catch (e) {} } }
     } catch (e) {}
     aplicar();
   }
@@ -7253,19 +7290,7 @@ montarContinuarAssistindo(); // NOVO: mostra logo o que já estava no histórico
 </script>
 
 
-<style>
-  #ligarServidor{position:fixed;inset:0;z-index:3000;background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--accent,#e0a33c) 18%,var(--bg,#0d0f14)) 0%,var(--bg,#0d0f14) 64%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;transition:opacity .35s;}
-  #ligarServidor.some{opacity:0;pointer-events:none;}
-  #ligarServidor .roda{position:relative;width:78px;height:78px;border-radius:50%;box-shadow:inset 0 0 0 6px color-mix(in srgb,var(--line,#2a2f3a) 75%,transparent);}
-  #ligarServidor .roda::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 30%,var(--accent,#e0a33c) 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));animation:girarServ 1s linear infinite;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--accent,#e0a33c) 75%,transparent));}
-  #ligarServidor .roda::after{content:"";position:absolute;inset:27px;border-radius:50%;background:var(--accent,#e0a33c);box-shadow:0 0 18px color-mix(in srgb,var(--accent,#e0a33c) 80%,transparent);animation:pulsoServ 1.4s ease-in-out infinite;}
-  #ligarServidor span{color:var(--ink,#eee);font-size:1.02rem;font-weight:600;letter-spacing:.06em;min-width:12.5em;text-align:left;}
-  #ligarServidor span::after{content:"";animation:pontosServ 1.4s steps(1,end) infinite;}
-  @keyframes girarServ{to{transform:rotate(360deg);}}
-  @keyframes pulsoServ{0%,100%{transform:scale(.55);opacity:.55;}50%{transform:scale(1);opacity:1;}}
-  @keyframes pontosServ{0%{content:"";}25%{content:".";}50%{content:"..";}75%{content:"...";}}
-</style>
-<div id="ligarServidor"><div class="roda"></div><span>A ligar ao servidor</span></div>
+
 <script>
 (function(){
   var el = document.getElementById("ligarServidor"), inicio = Date.now(), feito = false;
